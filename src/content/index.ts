@@ -4,6 +4,8 @@ import { intermediateLessons } from './sql2-intermediate.ts'
 import { startLessons } from './sql0-start.ts'
 import { advancedLessons } from './sql3-advanced.ts'
 import { basicsLessons } from './basics-lessons.ts'
+import { interviewsData } from './interviews-data.ts'
+import { interviewsQa } from './interviews-qa.ts'
 import { dwhLessons } from './dwh-lessons.ts'
 import { apiStartLessons } from './api0-start.ts'
 import { apiBasicsLessons } from './api1-basics.ts'
@@ -97,6 +99,9 @@ export const tracks: { id: TrackId; world: WorldId; title: T; blurb: T; acts: st
   { id: 'warehouse', world: 'data', title: { en: 'Data warehouse', mr: 'Data warehouse' }, blurb: { en: 'Model facts and dimensions so every report tells the same truth.', mr: 'facts आणि dimensions असे मांडा की प्रत्येक रिपोर्ट एकच सत्य सांगेल.' }, acts: ['dwh1'] },
   { id: 'devsoon', world: 'dev', title: { en: 'Coming later', mr: 'नंतर येणार' }, blurb: { en: 'Software development, in the same story style.', mr: 'सॉफ्टवेअर डेव्हलपमेंट, याच गोष्टीच्या शैलीत.' }, acts: ['dev1'], soon: true },
 ]
+
+// Interview questions for lessons that do not carry their own live in separate files.
+for (const act of acts) act.lessons = act.lessons.map((l) => ({ ...l, interview: l.interview ?? interviewsQa[l.id] ?? interviewsData[l.id] }))
 
 export const allLessons: Lesson[] = acts.flatMap((a) => a.lessons)
 

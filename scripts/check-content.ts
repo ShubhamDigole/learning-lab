@@ -75,6 +75,7 @@ for (const l of lessons) {
   for (const s of l.practice.steps) if (s.kind === 'choice' && s.accept?.some((a) => a.some((c) => c >= s.options.length))) { failures++; console.log('BAD choice accept', l.code) }
   for (const s of l.practice.steps) if (s.kind === 'place' && (s.cards.some((c) => !s.boxes[c.box]) || s.boxes.some((_, i) => !s.cards.some((c) => c.box === i)))) { failures++; console.log('BAD place step', l.code) }
   for (const s of l.practice.steps) if (s.kind === 'hunt' && !(s.page.some((p) => p.bug) && s.page.some((p) => !p.bug) && s.spec.length)) { failures++; console.log('BAD hunt step', l.code) }
+  if (!l.interview?.length) { failures++; console.log('NO interview questions', l.code) }
   if (l.exam.length < 4) { failures++; console.log('exam too short', l.code) }
 }
 // API track: run every solution request and test script against the practice server, in lesson order.
