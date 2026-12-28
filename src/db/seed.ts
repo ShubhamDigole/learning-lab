@@ -7,6 +7,8 @@
 //  - 4 orders were paid twice (a Gremlin foreshadow for Act 2's double charges).
 //  - TSB-style migration: 7 accounts missing after migration, 5 with wrong balances.
 
+import { buildWarehouse } from './dwh-seed.ts'
+
 function mulberry32(seed: number) {
   let a = seed
   return () => {
@@ -232,6 +234,7 @@ CREATE TABLE migrated_accounts (
 
   out.push(buildPartnerFeed())
   out.push(buildLedgerly())
+  out.push(buildWarehouse())
 
   return {
     sql: out.join('\n'),

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
 import { getSchema, runQuery, SqlError } from '../db/engine.ts'
 import type { QueryResult } from '../db/compare.ts'
+import { WAREHOUSE_TABLES } from '../db/dwh-seed.ts'
 import { Bi, L } from '../lib/i18n.tsx'
 import { useDark } from '../lib/useDark.ts'
 
@@ -13,6 +14,8 @@ let schemaCache: Schema | null = null
 export function SchemaPanel() {
   const [schema, setSchema] = useState<Schema | null>(schemaCache)
   const [open, setOpen] = useState<string | null>(null)
+  // The warehouse lessons (dw1-*) use their own tables; every other lesson keeps its shorter list.
+  const [inWarehouse] = useState(() => location.hash.startsWith('#/lesson/dw'))
   useEffect(() => {
     if (!schemaCache) getSchema().then((s) => setSchema((schemaCache = s)))
   }, [])
@@ -21,7 +24,7 @@ export function SchemaPanel() {
       <div className="eyebrow"><L en="Tables" mr="टेबल्स" /></div>
       {!schema && <div className="muted small">Opening the database…</div>}
       <ul>
-        {schema?.map((t) => (
+        {schema?.filter((t) => WAREHOUSE_TABLES.includes(t.table) === inWarehouse).map((t) => (
           <li key={t.table}>
             <button type="button" className={`schema-name ${open === t.table ? 'open' : ''}`} aria-expanded={open === t.table} onClick={() => setOpen(open === t.table ? null : t.table)}>
               {t.table}

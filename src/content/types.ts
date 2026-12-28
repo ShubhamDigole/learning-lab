@@ -77,6 +77,8 @@ export interface ChoiceStep {
   prompt: T
   options: Text[]
   correct: number[]
+  /** other sets of answers that are just as right */
+  accept?: number[][]
   explain: T
   hints: T[]
   sandbox?: boolean
@@ -238,7 +240,34 @@ export interface TestStep {
   successLine?: T
 }
 
-export type TaskStep = SqlStep | ChoiceStep | ApiStep | TestStep | SeleniumStep | PlaywrightStep | PerfStep | PythonStep
+/** Sort cards into boxes (drag, or tap a card and then a box). */
+export interface PlaceStep {
+  kind: 'place'
+  prompt: T
+  boxes: SceneItem[]
+  cards: (SceneItem & { box: number })[]
+  hints: T[]
+  successLine?: T
+}
+
+export interface HuntPart {
+  kind: 'heading' | 'field' | 'price' | 'note' | 'button' | 'link'
+  label?: string
+  text: string
+  /** set when this part breaks the spec: why it is a bug */
+  bug?: T
+}
+/** Bug hunt: tap every part of a pretend page that breaks the spec. */
+export interface HuntStep {
+  kind: 'hunt'
+  prompt: T
+  spec: T[]
+  page: HuntPart[]
+  hints: T[]
+  successLine?: T
+}
+
+export type TaskStep = PlaceStep | HuntStep | SqlStep | ChoiceStep | ApiStep | TestStep | SeleniumStep | PlaywrightStep | PerfStep | PythonStep
 
 export interface ExamQ {
   q: T
@@ -283,7 +312,7 @@ export interface Act {
   title: T
   client: string
   domain: T
-  building: 'hq' | 'shop' | 'warehouse' | 'bank' | 'delivery' | 'payments' | 'clinic' | 'lab' | 'airline' | 'hangar' | 'arena' | 'stage' | 'pipeline' | 'chai' | 'mandi' | 'lake' | 'spark' | 'lambda' | 'glue' | 'dwh' | 'devhq'
+  building: 'hq' | 'park' | 'shop' | 'warehouse' | 'bank' | 'delivery' | 'payments' | 'clinic' | 'lab' | 'airline' | 'hangar' | 'arena' | 'stage' | 'pipeline' | 'chai' | 'mandi' | 'lake' | 'spark' | 'lambda' | 'glue' | 'dwh' | 'devhq'
   rank: string
   level?: Level
   lessons: Lesson[]

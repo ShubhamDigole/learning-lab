@@ -14,9 +14,11 @@ import { runQuery, SqlError } from '../db/engine.ts'
 import { Bi, L } from '../lib/i18n.tsx'
 import { sfx } from '../lib/sound.ts'
 import { Confetti, Stamp } from './Celebrate.tsx'
+import { HuntPage } from './HuntPage.tsx'
 import { JoinVisualizer } from './JoinVisualizer.tsx'
 import { Gremlin, Portrait } from './Portrait.tsx'
 import { QueryConsole } from './QueryConsole.tsx'
+import { BoxGame } from './SceneGame.tsx'
 
 /** Runs a list of practice steps. Calls onComplete(hintsUsed) when every step is solved. */
 export function TaskRunner({ steps, isBoss, onComplete }: { steps: TaskStep[]; isBoss?: boolean; onComplete: (hintsUsed: number) => void }) {
@@ -69,6 +71,12 @@ export function TaskRunner({ steps, isBoss, onComplete }: { steps: TaskStep[]; i
       <AnimatePresence mode="wait">
         <motion.div key={idx} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
           <Bi t={step.prompt} className="prompt" />
+          {step.kind === 'place' && (
+            <div className="scene-stage flat">
+              <BoxGame key={idx} ask={{ en: 'Drag each card to its box, or tap the card and then the box.', mr: 'प्रत्येक कार्ड योग्य डब्यात ओढा, किंवा आधी कार्ड आणि मग डबा टॅप करा.' }} cards={step.cards.map((c) => ({ ...c, boxes: [c.box] }))} boxes={step.boxes} onDone={() => succeed()} />
+            </div>
+          )}
+          {step.kind === 'hunt' && <HuntPage key={idx} step={step} solved={solved} onSuccess={() => succeed()} onFail={fail} />}
           {step.kind === 'sql' && <SqlStepView step={step} solved={solved} onSuccess={succeed} onFail={fail} />}
           {step.kind === 'choice' && <ChoiceStepView step={step} solved={solved} onSuccess={() => succeed()} onFail={fail} />}
           {step.kind === 'api' && <ApiStepView step={step} solved={solved} onSuccess={() => succeed()} onFail={fail} />}
@@ -173,7 +181,7 @@ function ChoiceStepView({ step, solved, onSuccess, onFail }: { step: ChoiceStep;
     setPicked((p) => (multi ? (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]) : [i]))
   }
   const check = () => {
-    const ok = picked.length === step.correct.length && step.correct.every((c) => picked.includes(c))
+    const ok = [step.correct, ...(step.accept ?? [])].some((set) => picked.length === set.length && set.every((c) => picked.includes(c)))
     if (ok) onSuccess()
     else if (multi && picked.length !== step.correct.length) onFail({ en: `Pick exactly ${step.correct.length}. You picked ${picked.length}.`, mr: `नेमके ${step.correct.length} निवडा. तुम्ही ${picked.length} निवडले.` })
     else onFail({ en: 'Not quite. Look again, or ask Meera for a hint.', mr: 'अगदी बरोबर नाही. पुन्हा पाहा, किंवा मीराला हिंट विचारा.' })

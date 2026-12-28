@@ -435,7 +435,7 @@ main { max-width: 1180px; margin: 0 auto; padding-block: 8px 64px; }
 .tok-com { color: var(--code-dim); font-style: italic; }
 
 /* ---------- practice ---------- */
-.task { display: grid; gap: 14px; }
+.task { display: grid; gap: 14px; overflow-x: clip; overflow-clip-margin: 10px; }
 .step-counter { font-weight: 700; font-size: 0.75rem; color: var(--ink-2); }
 .prompt { white-space: pre-line; font-size: var(--step-1); font-weight: 700; padding: 10px 14px; border-left: 6px solid var(--marker); background: var(--warn-soft); border-radius: 0 8px 8px 0; margin-bottom: 10px; }
 .prompt .bi-mr { font-weight: 500; }
@@ -1155,4 +1155,29 @@ main { max-width: 1180px; margin: 0 auto; padding-block: 8px 64px; }
 @media (max-width: 640px) {
   .game-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .game-card { padding: 7px 10px; font-size: 0.82rem; }
+}
+
+/* ---------- practice: card boxes and bug hunt ---------- */
+.scene-stage.flat { padding: 18px; min-height: 0; }
+.hunt { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(280px, 1.4fr); gap: 16px; align-items: start; }
+.hunt-spec { background: var(--warn-soft); border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+.hunt-spec h3 { margin: 0 0 6px; }
+.hunt-spec ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
+.hunt-count { margin-top: 12px; font-weight: 700; }
+.hunt-page { background: var(--panel); border: 1.5px solid var(--ink); border-radius: 12px; padding: 0 14px 14px; display: grid; gap: 6px; overflow: hidden; }
+.hunt-bar { display: flex; gap: 6px; padding: 9px 14px; margin: 0 -14px 6px; background: var(--panel-2); border-bottom: 1.5px solid var(--line); }
+.hunt-bar span { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.hunt-part { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; text-align: left; padding: 7px 10px; color: var(--ink); background: transparent; border: 1.5px solid transparent; border-radius: 8px; font: inherit; cursor: pointer; }
+.hunt-part:hover { border-color: var(--line); background: var(--panel-2); }
+.hunt-part .hunt-label { color: var(--ink-2); min-width: 150px; }
+.hunt-part.hunt-heading .hunt-text { font-family: var(--f-display); font-weight: 800; font-size: 1.15rem; }
+.hunt-part.hunt-field .hunt-text { flex: 1; border: 1.5px solid var(--line); border-radius: 6px; padding: 4px 10px; background: var(--paper); }
+.hunt-part.hunt-price .hunt-text { font-family: var(--f-mono); font-weight: 700; margin-left: auto; }
+.hunt-part.hunt-button .hunt-text { background: var(--link); color: var(--panel); font-weight: 700; padding: 6px 18px; border-radius: 8px; }
+.hunt-part.hunt-link .hunt-text { color: var(--link); text-decoration: underline; }
+.hunt-part.hit { border-color: var(--bug); background: var(--bug-soft); }
+.hunt-why { font-size: 0.88rem; font-weight: 700; color: var(--bug); padding: 2px 10px 6px; }
+@media (max-width: 640px) {
+  .hunt { grid-template-columns: 1fr; }
+  .hunt-part .hunt-label { min-width: 0; flex: 0 1 42%; }
 }

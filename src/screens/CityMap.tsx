@@ -17,6 +17,7 @@ export const PLOTS: Record<Act['building'], { icon: string }> = {
   delivery: { icon: '🛵' },
   payments: { icon: '💳' },
   clinic: { icon: '🏥' },
+  park: { icon: '🎡' },
   lab: { icon: '🧪' },
   airline: { icon: '✈️' },
   hangar: { icon: '🛫' },

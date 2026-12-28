@@ -3,6 +3,8 @@ import { foundationLessons, prologueLessons } from './sql1-foundations.ts'
 import { intermediateLessons } from './sql2-intermediate.ts'
 import { startLessons } from './sql0-start.ts'
 import { advancedLessons } from './sql3-advanced.ts'
+import { basicsLessons } from './basics-lessons.ts'
+import { dwhLessons } from './dwh-lessons.ts'
 import { apiStartLessons } from './api0-start.ts'
 import { apiBasicsLessons } from './api1-basics.ts'
 import { apiRequestLessons } from './api1-requests.ts'
@@ -43,6 +45,7 @@ import { dataIncidents } from './data-incidents.ts'
 
 export const acts: Act[] = [
   { id: 'prologue', title: { en: 'Prologue: First Day', mr: 'प्रस्तावना: पहिला दिवस' }, client: 'Kestrel HQ', domain: { en: 'QA consulting', mr: 'QA कन्सल्टिंग' }, building: 'hq', rank: 'QA Associate', lessons: prologueLessons, available: true },
+  { id: 'basics1', title: { en: 'Testing Basics: The Grand Opening', mr: 'टेस्टिंगचा पाया: भव्य उद्घाटन' }, client: 'FunFrontier', domain: { en: 'Theme park · test design and bug reports', mr: 'थीम पार्क · टेस्ट डिझाइन आणि bug reports' }, building: 'park', rank: 'Test Designer', level: 'basic', lessons: basicsLessons, available: true },
   { id: 'sql1', title: { en: 'SQL 1 · Foundations: The Vanishing Orders', mr: 'SQL 1 · पाया: गायब ऑर्डर्स' }, client: 'ShopSprout', domain: { en: 'E-commerce · SQL basics', mr: 'ई-कॉमर्स · SQL मूलभूत' }, building: 'shop', rank: 'Data Detective', level: 'basic', lessons: [...startLessons, ...foundationLessons], available: true },
   { id: 'sql2', title: { en: 'SQL 2 · Intermediate: The Poisoned Feed', mr: 'SQL 2 · मध्यम: विषारी फीड' }, client: 'BazaarHub Feed', domain: { en: 'Marketplace data · data quality', mr: 'मार्केटप्लेस डेटा · डेटा क्वालिटी' }, building: 'warehouse', rank: 'Data Quality Analyst', level: 'intermediate', lessons: intermediateLessons, available: true },
   { id: 'sql3', title: { en: 'SQL 3 · Advanced: The Ledger Audit', mr: 'SQL 3 · प्रगत: लेजर ऑडिट' }, client: 'Ledgerly Bank', domain: { en: 'Banking · advanced SQL', mr: 'बँकिंग · प्रगत SQL' }, building: 'bank', rank: 'SQL Specialist', level: 'advanced', lessons: advancedLessons, available: true },
@@ -62,13 +65,13 @@ export const acts: Act[] = [
   { id: 'lambda1', title: { en: 'Serverless with Lambda: The 2 a.m. File', mr: 'Lambda सह Serverless: रात्री 2 ची file' }, client: 'ChaiCart Cloud', domain: { en: 'AWS Lambda · S3 events, handlers, logs', mr: 'AWS Lambda · S3 events, handlers, logs' }, building: 'lambda', rank: 'Serverless Builder', level: 'intermediate', lessons: [...lambdaBasicsLessons, ...lambdaMoreLessons], available: true },
   { id: 'spark1', title: { en: 'PySpark: A Billion Chai Orders', mr: 'PySpark: अब्जावधी चहा ऑर्डर्स' }, client: 'ChaiCart Analytics', domain: { en: 'PySpark · DataFrames, joins, aggregations, partitions', mr: 'PySpark · DataFrames, joins, aggregations, partitions' }, building: 'spark', rank: 'Big Data Engineer', level: 'intermediate', lessons: [], available: false },
   { id: 'glue1', title: { en: 'Glue ETL: The Nightly Pipeline', mr: 'Glue ETL: रात्रीची pipeline' }, client: 'KisanMandi Cloud', domain: { en: 'AWS Glue · crawlers, catalog, jobs, bookmarks', mr: 'AWS Glue · crawlers, catalog, jobs, bookmarks' }, building: 'glue', rank: 'ETL Engineer', level: 'advanced', lessons: [], available: false },
-  { id: 'dwh1', title: { en: 'The Warehouse: One Version of the Truth', mr: 'Warehouse: सत्याची एकच आवृत्ती' }, client: 'KisanMandi HQ', domain: { en: 'Data warehouse · star schema, SCD, incremental loads', mr: 'Data warehouse · star schema, SCD, incremental loads' }, building: 'dwh', rank: 'Data Engineer', level: 'advanced', lessons: [], available: false },
+  { id: 'dwh1', title: { en: 'The Warehouse: One Version of the Truth', mr: 'Warehouse: सत्याची एकच आवृत्ती' }, client: 'KisanMandi HQ', domain: { en: 'Data warehouse · star schema, SCD, incremental loads', mr: 'Data warehouse · star schema, SCD, incremental loads' }, building: 'dwh', rank: 'Data Engineer', level: 'advanced', lessons: dwhLessons, available: true },
   // ---------- Dev World (later) ----------
   { id: 'dev1', title: { en: 'Development: coming later', mr: 'डेव्हलपमेंट: नंतर येणार' }, client: 'Kestrel Labs', domain: { en: 'Software development', mr: 'सॉफ्टवेअर डेव्हलपमेंट' }, building: 'devhq', rank: 'Developer', lessons: [], available: false },
 ]
 
 export type WorldId = 'qa' | 'data' | 'dev'
-export type TrackId = 'start' | 'sql' | 'api' | 'selenium' | 'playwright' | 'perf' | 'dstart' | 'python' | 'cloud' | 'bigdata' | 'warehouse' | 'devsoon'
+export type TrackId = 'start' | 'basics' | 'sql' | 'api' | 'selenium' | 'playwright' | 'perf' | 'dstart' | 'python' | 'cloud' | 'bigdata' | 'warehouse' | 'devsoon'
 
 /** Separate careers, each with its own map. */
 export const worlds: { id: WorldId; title: T; icon: string; heading: T; available: boolean }[] = [
@@ -81,6 +84,7 @@ const START_TRACK: Record<WorldId, TrackId> = { qa: 'start', data: 'dstart', dev
 /** Tracks are independent career paths. After the prologue, SQL and API can be learned in either order. */
 export const tracks: { id: TrackId; world: WorldId; title: T; blurb: T; acts: string[]; soon?: boolean }[] = [
   { id: 'start', world: 'qa', title: { en: 'Start here', mr: 'इथून सुरुवात' }, blurb: { en: 'Your first day at Kestrel QA.', mr: 'Kestrel QA मधला तुमचा पहिला दिवस.' }, acts: ['prologue'] },
+  { id: 'basics', world: 'qa', title: { en: 'Testing basics', mr: 'टेस्टिंगचा पाया' }, blurb: { en: 'Design tests, hunt bugs and write reports. No code needed.', mr: 'टेस्ट्स डिझाइन करा, bugs शोधा आणि reports लिहा. कोडची गरज नाही.' }, acts: ['basics1'] },
   { id: 'sql', world: 'qa', title: { en: 'SQL and database testing', mr: 'SQL आणि डेटाबेस टेस्टिंग' }, blurb: { en: 'Ask the database questions and catch bad data.', mr: 'डेटाबेसला प्रश्न विचारा आणि चुकीचा डेटा पकडा.' }, acts: ['sql1', 'sql2', 'sql3'] },
   { id: 'api', world: 'qa', title: { en: 'API testing', mr: 'API टेस्टिंग' }, blurb: { en: 'Talk to servers directly, the way apps do, and test what they answer.', mr: 'ॲप्सप्रमाणे थेट सर्व्हरशी बोला, आणि त्यांची उत्तरं तपासा.' }, acts: ['api1', 'api2'] },
   { id: 'selenium', world: 'qa', title: { en: 'UI automation with Selenium and Java', mr: 'Selenium आणि Java सह UI ऑटोमेशन' }, blurb: { en: 'Write Java that drives a real web page, and catch bugs before release.', mr: 'खरं web page चालवणारा Java code लिहा, आणि रिलीजआधी bugs पकडा.' }, acts: ['sel1', 'sel2'] },
@@ -90,7 +94,7 @@ export const tracks: { id: TrackId; world: WorldId; title: T; blurb: T; acts: st
   { id: 'python', world: 'data', title: { en: 'Python for data', mr: 'डेटासाठी Python' }, blurb: { en: 'Real Python, from the first print() to cleaning messy files.', mr: 'खरं Python, पहिल्या print() पासून गोंधळलेल्या files साफ करण्यापर्यंत.' }, acts: ['py1', 'py2'] },
   { id: 'cloud', world: 'data', title: { en: 'AWS for data: S3 and Lambda', mr: 'डेटासाठी AWS: S3 आणि Lambda' }, blurb: { en: 'Store files in a data lake and process them the moment they land.', mr: 'data lake मध्ये files ठेवा आणि त्या येताच त्यांच्यावर प्रक्रिया करा.' }, acts: ['lake1', 'lambda1'] },
   { id: 'bigdata', world: 'data', title: { en: 'Big data with PySpark and Glue', mr: 'PySpark आणि Glue सह big data' }, blurb: { en: 'Transform millions of rows with Spark, and run it every night with AWS Glue.', mr: 'Spark ने लाखो rows बदला, आणि AWS Glue ने ते रोज रात्री चालवा.' }, acts: ['spark1', 'glue1'], soon: true },
-  { id: 'warehouse', world: 'data', title: { en: 'Data warehouse', mr: 'Data warehouse' }, blurb: { en: 'Model facts and dimensions so every report tells the same truth.', mr: 'facts आणि dimensions असे मांडा की प्रत्येक रिपोर्ट एकच सत्य सांगेल.' }, acts: ['dwh1'], soon: true },
+  { id: 'warehouse', world: 'data', title: { en: 'Data warehouse', mr: 'Data warehouse' }, blurb: { en: 'Model facts and dimensions so every report tells the same truth.', mr: 'facts आणि dimensions असे मांडा की प्रत्येक रिपोर्ट एकच सत्य सांगेल.' }, acts: ['dwh1'] },
   { id: 'devsoon', world: 'dev', title: { en: 'Coming later', mr: 'नंतर येणार' }, blurb: { en: 'Software development, in the same story style.', mr: 'सॉफ्टवेअर डेव्हलपमेंट, याच गोष्टीच्या शैलीत.' }, acts: ['dev1'], soon: true },
 ]
 
@@ -143,7 +147,7 @@ export function isUnlocked(id: string, completed: Record<string, unknown>): bool
 /** The client's own location, used as the background for each lesson's problem scene. */
 export function placeOf(lessonId: string): Place {
   const act = acts.find((a) => a.lessons.some((l) => l.id === lessonId))
-  const map: Record<string, Place> = { hq: 'office', shop: 'shop', warehouse: 'warehouse', bank: 'bank', delivery: 'restaurant', payments: 'office', clinic: 'clinic', lab: 'clinic', airline: 'station', hangar: 'station', arena: 'fair', stage: 'fair', pipeline: 'office', chai: 'kitchen', mandi: 'market', lake: 'warehouse', lambda: 'office', spark: 'warehouse', glue: 'warehouse', dwh: 'warehouse' }
+  const map: Record<string, Place> = { hq: 'office', park: 'themepark', shop: 'shop', warehouse: 'warehouse', bank: 'bank', delivery: 'restaurant', payments: 'office', clinic: 'clinic', lab: 'clinic', airline: 'station', hangar: 'station', arena: 'fair', stage: 'fair', pipeline: 'office', chai: 'kitchen', mandi: 'market', lake: 'warehouse', lambda: 'office', spark: 'warehouse', glue: 'warehouse', dwh: 'warehouse' }
   return map[act?.building ?? 'hq'] ?? 'office'
 }
 

@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { motion, PresenceContext } from 'framer-motion'
 import { useMemo, useRef, useState } from 'react'
 import type { Scene, SceneItem, T } from '../content/types.ts'
 import { Bi, L, useLang } from '../lib/i18n.tsx'
@@ -63,7 +63,24 @@ interface Card extends SceneItem {
   badge?: string
 }
 
-function BoxGame({ ask, cards: given, boxes, rule, onDone }: { ask: T; cards: Card[]; boxes: SceneItem[]; rule?: T; onDone: Done }) {
+interface BoxGameProps {
+  ask: T
+  cards: Card[]
+  boxes: SceneItem[]
+  rule?: T
+  onDone: Done
+}
+
+/** Draggable cards must not hold up a page or task change, or the next one stays blank. */
+export function BoxGame(props: BoxGameProps) {
+  return (
+    <PresenceContext.Provider value={null}>
+      <Boxes {...props} />
+    </PresenceContext.Provider>
+  )
+}
+
+function Boxes({ ask, cards: given, boxes, rule, onDone }: BoxGameProps) {
   const [cards, setCards] = useState(given)
   const order = useMemo(() => shuffled(given.length), [given.length])
   const [placed, setPlaced] = useState<Record<number, number>>({})

@@ -32,6 +32,10 @@ const STEP_INTRO = [
   { en: 'Try it in the live database.', mr: 'लाइव्ह डेटाबेसमध्ये करून पाहा.' },
   { en: 'Four questions. Three to pass.', mr: 'चार प्रश्न. उत्तीर्ण होण्यासाठी तीन.' },
 ]
+const BASICS_INTRO: Record<number, { en: string; mr: string }> = {
+  1: { en: 'The problem at the client, and how a tester fixes it.', mr: 'क्लायंटकडची समस्या, आणि टेस्टर ती कशी सोडवतो.' },
+  4: { en: 'Sort, hunt and decide. No code needed.', mr: 'लावा, शोधा आणि ठरवा. कोडची गरज नाही.' },
+}
 const SEL_INTRO: Record<number, { en: string; mr: string }> = {
   1: { en: 'The problem at the client, and how test automation fixes it.', mr: 'क्लायंटकडची समस्या, आणि test automation ती कशी सोडवतं.' },
   4: { en: 'Write Java on the left, press Run, and watch Selenium drive the practice browser.', mr: 'डावीकडे Java लिहा, Run दाबा, आणि Selenium सराव browser कसा चालवतं ते पाहा.' },
@@ -128,7 +132,7 @@ export function LessonPlayer({ lesson, api, onExit }: { lesson: Lesson; api: Pro
         </nav>
 
         <div className="lesson-main">
-          {step < 6 && <Bi t={(track === 'api' && API_INTRO[step]) || (track === 'selenium' && SEL_INTRO[step]) || (track === 'playwright' && PW_INTRO[step]) || (track === 'perf' && PERF_INTRO[step]) || ((track === 'python' || track === 'dstart' || track === 'cloud' || track === 'bigdata' || track === 'warehouse') && DATA_INTRO[step]) || STEP_INTRO[step]} className="step-intro" />}
+          {step < 6 && <Bi t={(track === 'basics' && BASICS_INTRO[step]) || (track === 'api' && API_INTRO[step]) || (track === 'selenium' && SEL_INTRO[step]) || (track === 'playwright' && PW_INTRO[step]) || (track === 'perf' && PERF_INTRO[step]) || ((track === 'python' || track === 'dstart' || track === 'cloud' || track === 'bigdata' || (track === 'warehouse' && step !== 4)) && DATA_INTRO[step]) || STEP_INTRO[step]} className="step-intro" />}
           <AnimatePresence mode="wait">
             <motion.section key={step} className={`panel ${step <= 1 ? 'panel-stage' : ''}`} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
               {step === 0 && (
