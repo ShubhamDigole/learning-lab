@@ -20,13 +20,15 @@ export interface Progress {
   music: boolean
   /** which career map is open */
   world: 'qa' | 'data' | 'dev'
+  /** everything is unlocked for checking the game; nothing played is saved to progress */
+  testMode: boolean
 }
 
 const KEY = 'qa-quest-v2'
 const DAY = 24 * 60 * 60 * 1000
 const LADDER = [1, 3, 7, 21]
 
-const empty: Progress = { playerName: '', seenIntro: false, completed: {}, skills: {}, incidents: {}, muted: false, marathi: true, music: true, world: 'qa' }
+const empty: Progress = { playerName: '', seenIntro: false, completed: {}, skills: {}, incidents: {}, muted: false, marathi: true, music: true, world: 'qa', testMode: false }
 
 function load(): Progress {
   try {
@@ -50,6 +52,8 @@ export function useProgress() {
   }, [p])
 
   const update = useCallback((fn: (p: Progress) => Progress) => setP((prev) => fn(prev)), [])
+  // learning progress is not recorded while test mode is on
+  const record = useCallback((fn: (p: Progress) => Progress) => update((p) => (p.testMode ? p : fn(p))), [update])
 
   return {
     progress: p,
@@ -57,11 +61,12 @@ export function useProgress() {
     toggleMute: () => update((p) => ({ ...p, muted: !p.muted })),
     toggleMarathi: () => update((p) => ({ ...p, marathi: !p.marathi })),
     toggleMusic: () => update((p) => ({ ...p, music: !p.music })),
+    toggleTestMode: () => update((p) => ({ ...p, testMode: !p.testMode })),
     setWorld: (world: Progress['world']) => update((p) => ({ ...p, world })),
     markSeen: (skill: string) =>
-      update((p) => (p.skills[skill] ? p : { ...p, skills: { ...p.skills, [skill]: { state: 'seen', interval: 0, due: 0 } } })),
+      record((p) => (p.skills[skill] ? p : { ...p, skills: { ...p.skills, [skill]: { state: 'seen', interval: 0, due: 0 } } })),
     completeLesson: (id: string, skill: string, stars: number) =>
-      update((p) => {
+      record((p) => {
         const prevStars = p.completed[id]?.stars ?? 0
         const s = p.skills[skill]
         const skillState: SkillState =
@@ -73,7 +78,7 @@ export function useProgress() {
         }
       }),
     reviewSkill: (skill: string, correct: boolean) =>
-      update((p) => {
+      record((p) => {
         const s = p.skills[skill]
         if (!s) return p
         const step = correct ? LADDER.findIndex((d) => d > s.interval) : 0
@@ -81,7 +86,7 @@ export function useProgress() {
         const state: SkillState['state'] = correct && s.interval >= 1 ? 'mastered' : 'practiced'
         return { ...p, skills: { ...p.skills, [skill]: { state, interval, due: Date.now() + interval * DAY } } }
       }),
-    catchIncident: (id: string) => update((p) => ({ ...p, incidents: { ...p.incidents, [id]: true } })),
+    catchIncident: (id: string) => record((p) => ({ ...p, incidents: { ...p.incidents, [id]: true } })),
     reset: () => setP(empty),
   }
 }

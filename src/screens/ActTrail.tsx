@@ -1,6 +1,6 @@
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
-import { incidents, isUnlocked } from '../content/index.ts'
+import { incidents, incidentUnlocked, isUnlocked } from '../content/index.ts'
 import type { Act, Lesson } from '../content/types.ts'
 import { Gremlin, Portrait } from '../components/Portrait.tsx'
 import { Confetti } from '../components/Celebrate.tsx'
@@ -107,7 +107,7 @@ export function ActTrail({ act, icon, api, onBack, onOpenLesson, onOpenIncident 
                   nodeRef={setNode(i)}
                   onPick={() => pick(i)}
                   onStart={() => onOpenLesson(l.id)}
-                  files={files.map((f) => ({ id: f.id, title: f.title, year: f.year, unlocked: Boolean(progress.completed[f.unlockAfter]), caught: Boolean(progress.incidents[f.id]) }))}
+                  files={files.map((f) => ({ id: f.id, title: f.title, year: f.year, unlocked: incidentUnlocked(f, progress.completed), caught: Boolean(progress.incidents[f.id]) }))}
                   onOpenIncident={onOpenIncident}
                 />
               )

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useRef, useState } from 'react'
-import { acts, actUnlocked, incidents, isUnlocked, lessonById, startTrackOf, trackLessons, trackOf, tracks, worldOf, worlds, type TrackId } from '../content/index.ts'
+import { acts, actUnlocked, incidentUnlocked, incidents, isUnlocked, lessonById, startTrackOf, trackLessons, trackOf, tracks, worldOf, worlds, type TrackId } from '../content/index.ts'
 import type { Act } from '../content/types.ts'
 import { Gremlin, Portrait } from '../components/Portrait.tsx'
 import { TrailPath, useNodeCenters } from '../components/Trail.tsx'
@@ -129,7 +129,7 @@ export function CityMap({ api, openAct: actInUrl, onOpenAct, onOpenLesson, onOpe
             <Bi t={{ en: 'Real software failures. Watch what happened, then rewind time and catch it.', mr: 'खरे सॉफ्टवेअर अपयश. काय घडलं ते पाहा, मग वेळ मागे घेऊन तो पकडा.' }} className="muted" />
             <ul className="lesson-list">
               {incidents.map((inc) => {
-                const unlocked = Boolean(progress.completed[inc.unlockAfter])
+                const unlocked = incidentUnlocked(inc, progress.completed)
                 return (
                   <li key={inc.id}>
                     <button type="button" className="lesson-item" disabled={!unlocked} onClick={() => onOpenIncident(inc.id)}>

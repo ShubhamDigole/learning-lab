@@ -89,7 +89,9 @@ export function LessonPlayer({ lesson, api, onExit }: { lesson: Lesson; api: Pro
   const noop = useCallback(() => {}, [])
 
   // Practice and exam must be passed; the reading steps never block.
-  const canNext = step === 4 ? hints !== null : step === 5 ? stars !== null : step < 6
+  // In test mode every step is open.
+  const testMode = api.progress.testMode
+  const canNext = testMode ? step < 6 : step === 4 ? hints !== null : step === 5 ? stars !== null : step < 6
 
   return (
     <div className={`lesson ${lesson.isBoss ? 'boss' : ''}`}>
@@ -113,7 +115,7 @@ export function LessonPlayer({ lesson, api, onExit }: { lesson: Lesson; api: Pro
           <ol>
             {STEPS.map((s, i) => (
               <li key={s.key}>
-                <button type="button" className={`rail-step ${i === step ? 'current' : ''} ${i <= reached ? 'reached' : ''}`} disabled={i > reached} onClick={() => go(i)} aria-current={i === step ? 'step' : undefined}>
+                <button type="button" className={`rail-step ${i === step ? 'current' : ''} ${i <= reached || testMode ? 'reached' : ''}`} disabled={i > reached && !testMode} onClick={() => go(i)} aria-current={i === step ? 'step' : undefined}>
                   <span className="rail-n tabular">{i + 1}</span>
                   <span className="rail-label">
                     <span>{s.en}</span>

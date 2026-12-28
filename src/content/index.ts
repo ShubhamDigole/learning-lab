@@ -117,8 +117,19 @@ export function startTrackOf(world: WorldId): TrackId {
   return START_TRACK[world]
 }
 
+/** Test mode opens every lesson and incident file, for checking the game. The App sets it from the saved switch. */
+let testMode = false
+export function setTestMode(on: boolean) {
+  testMode = on
+}
+
+export function incidentUnlocked(i: Incident, completed: Record<string, unknown>): boolean {
+  return testMode || Boolean(completed[i.unlockAfter])
+}
+
 /** Lessons unlock in story order within a track. Each track opens once its world's prologue is done. */
 export function isUnlocked(id: string, completed: Record<string, unknown>): boolean {
+  if (testMode) return true
   const track = trackOf(id)
   const list = trackLessons(track)
   const idx = list.findIndex((l) => l.id === id)

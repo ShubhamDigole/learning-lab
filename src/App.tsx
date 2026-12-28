@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
 import { useEffect, useMemo, useRef } from 'react'
-import { acts, actUnlocked, incidents, isUnlocked, lessonById, trackOf, tracks, worldOf, worlds, type WorldId } from './content/index.ts'
+import { acts, actUnlocked, incidentUnlocked, incidents, isUnlocked, lessonById, setTestMode, trackOf, tracks, worldOf, worlds, type WorldId } from './content/index.ts'
 import { getDb } from './db/engine.ts'
 import { LangContext } from './lib/i18n.tsx'
 import { goTo, parseRoute, useHash, type Route } from './lib/route.ts'
@@ -21,7 +21,7 @@ const worldOfAct = (id: string) => tracks.find((t) => t.acts.includes(id))?.worl
 function allowed(r: Route, completed: Record<string, unknown>): Route {
   const map: Route = { name: 'map', act: null }
   if (r.name === 'lesson') return lessonById(r.id) && isUnlocked(r.id, completed) ? r : map
-  if (r.name === 'incident') return incidents.some((i) => i.id === r.id && completed[i.unlockAfter]) ? r : map
+  if (r.name === 'incident') return incidents.some((i) => i.id === r.id && incidentUnlocked(i, completed)) ? r : map
   if (r.name === 'map' && r.act) return acts.some((a) => a.id === r.act && actUnlocked(a, completed)) ? r : map
   return r
 }
@@ -30,7 +30,8 @@ export default function App() {
   const api = useProgress()
   const { progress } = api
   const hash = useHash()
-  const route = useMemo(() => allowed(parseRoute(hash), progress.completed), [hash, progress.completed])
+  setTestMode(progress.testMode) // before any lock is checked below
+  const route = useMemo(() => allowed(parseRoute(hash), progress.completed), [hash, progress.completed, progress.testMode])
   const screen: Screen = progress.seenIntro ? route : { name: 'intro' }
   // The open trail survives a trip into another screen, so leaving it brings you back to the same trail.
   const lastAct = useRef<string | null>(null)
@@ -107,6 +108,9 @@ export default function App() {
                 </button>
                 <button type="button" className={`btn small ${progress.marathi ? 'toggle-on' : 'quiet'}`} onClick={api.toggleMarathi} aria-pressed={progress.marathi} title="Show Marathi under English">
                   मराठी
+                </button>
+                <button type="button" className={`btn small ${progress.testMode ? 'toggle-on' : 'quiet'}`} onClick={api.toggleTestMode} aria-pressed={progress.testMode} title="Open any lesson and any step, for testing. Progress is not saved while this is on.">
+                  {progress.testMode ? '🔓 Test mode on' : '🔒 Test mode'}
                 </button>
                 <button type="button" className="btn small quiet" onClick={api.toggleMute} aria-pressed={!progress.muted} aria-label="Sound">
                   {progress.muted ? '🔇 Sound off' : '🔊 Sound on'}
