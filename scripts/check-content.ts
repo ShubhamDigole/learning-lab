@@ -18,14 +18,14 @@ import { gradePerf } from '../src/perf/grade.ts'
 import { execPython, type AwsConfig } from '../src/python/harness.ts'
 import { gradePython } from '../src/python/grade.ts'
 
-// --only=pw0-1,pf  checks just the lessons whose id starts with one of these (fast, skips the database)
+// --only=pw0-1,pf  checks just the lessons whose id starts with one of these (fast: the database only starts when they need it)
 const onlyArg = process.argv.find((a) => a.startsWith('--only='))
 const only = onlyArg ? onlyArg.slice(7).split(',').filter(Boolean) : null
 const pick = (id: string) => !only || only.some((p) => id.startsWith(p))
 const lessons = allLessons.filter((l) => pick(l.id))
 const incidentList = incidents.filter((i) => !only || only.some((p) => i.unlockAfter.startsWith(p)))
 
-const needDb = !only
+const needDb = !only || [...lessons.flatMap((l) => l.practice.steps), ...incidentList.flatMap((i) => i.rewind.steps)].some((x) => x.kind === 'sql')
 const db = needDb ? new PGlite() : (null as unknown as PGlite)
 if (needDb) {
   const { sql, facts } = buildSeedSql()
@@ -107,7 +107,7 @@ const apiRun = async (where: string, steps: TaskStep[]) => {
   }
 }
 if (needDb) {
-for (const l of allLessons) if (l.practice.steps.some((s) => s.kind === 'api' || s.kind === 'test' || (s.kind === 'choice' && s.apiSandbox))) await apiRun(`${l.code} ${l.title.en}`, l.practice.steps)
+for (const l of lessons) if (l.practice.steps.some((s) => s.kind === 'api' || s.kind === 'test' || (s.kind === 'choice' && s.apiSandbox))) await apiRun(`${l.code} ${l.title.en}`, l.practice.steps)
 for (const i of incidents) if (i.rewind.steps.some((s) => s.kind === 'api' || s.kind === 'test')) await apiRun(`incident ${i.id}`, i.rewind.steps)
 }
 

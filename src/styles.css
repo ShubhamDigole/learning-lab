@@ -329,7 +329,6 @@ main { max-width: 1180px; margin: 0 auto; padding-block: 8px 64px; }
 /* ---------- real-life scenes ---------- */
 .scene { position: relative; margin: 0; }
 .scene-stage { background: var(--panel-2); border: 1.5px dashed var(--line); border-radius: 12px; padding: 44px 18px 22px; min-height: 230px; display: flex; justify-content: center; overflow-x: auto; }
-.replay { position: absolute; right: 8px; top: 8px; }
 .scene-label { display: inline-flex; flex-direction: column; line-height: 1.25; }
 .scene-label-mr { font-family: var(--f-mr); font-size: 0.82em; color: var(--ink-2); font-weight: 400; }
 .filter-wrap { display: grid; gap: 14px; justify-items: center; width: 100%; }
@@ -1124,3 +1123,36 @@ main { max-width: 1180px; margin: 0 auto; padding-block: 8px 64px; }
 .iv-search input { width: 100%; max-width: 420px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 10px; font: inherit; background: var(--panel); color: var(--ink); }
 .interview-prep { display: grid; gap: 12px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- playable real-life scenes ---------- */
+.scene-tools { position: absolute; right: 8px; top: 8px; display: flex; gap: 4px; }
+.game { width: 100%; max-width: 720px; display: grid; gap: 14px; justify-items: center; align-content: start; }
+.game-ask { font-weight: 700; text-align: center; }
+.game-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 54px; }
+.game-card { position: relative; display: inline-flex; align-items: center; gap: 8px; max-width: 260px; min-height: 44px; padding: 8px 12px; text-align: left; color: var(--ink); background: var(--panel); border: 1.5px solid var(--ink); border-radius: 8px; box-shadow: 0 2px 0 var(--ink); font: inherit; font-weight: 700; font-size: 0.88rem; cursor: grab; touch-action: none; user-select: none; }
+.game-card:active { cursor: grabbing; }
+.game-card.pick { cursor: pointer; touch-action: manipulation; }
+.game-card.still { cursor: default; box-shadow: none; touch-action: auto; }
+.game-card.icon-only { width: 54px; height: 54px; justify-content: center; padding: 0; }
+.game-card.picked, .game-card.hint { box-shadow: 0 0 0 4px var(--marker); }
+.game-card.done { background: var(--pass-soft); border-color: var(--pass); box-shadow: none; }
+.game-badge { position: absolute; right: -7px; top: -9px; min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-size: 0.78rem; background: var(--panel); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 11px; }
+.game-extra { font-family: var(--f-mono); }
+.game-extra.neg { color: var(--bug); }
+.game-extra.pos { color: var(--pass); }
+.game-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; width: 100%; }
+.game-box { min-height: 104px; display: grid; gap: 8px; align-content: start; justify-items: center; padding: 10px; color: var(--ink); background: var(--panel); border: 2px dashed var(--ink-2); border-radius: 10px; font: inherit; font-size: 0.88rem; }
+.game-boxes.many .game-box { min-height: 80px; }
+.game-box.ready { cursor: pointer; border-color: var(--link); }
+.game-box.over { border-style: solid; border-color: var(--link); background: var(--link-soft); }
+.game-box.hint { box-shadow: 0 0 0 4px var(--marker); }
+.game-box-head { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; }
+.game-box-items { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+.game-placed { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; background: var(--pass-soft); border-radius: 6px; font-size: 0.8rem; font-weight: 700; }
+.game-guesses { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.game-tip { margin: 0; text-align: center; }
+.game-won { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; padding: 10px 14px; background: var(--pass-soft); border: 1.5px solid var(--pass); border-radius: 10px; font-weight: 700; }
+@media (max-width: 640px) {
+  .game-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .game-card { padding: 7px 10px; font-size: 0.82rem; }
+}

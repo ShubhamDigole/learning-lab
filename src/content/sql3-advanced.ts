@@ -585,7 +585,7 @@ export const advancedLessons: Lesson[] = [
           'SELECT a.id FROM a WHERE a.id = NULL',
         ],
         answer: 1,
-        explain: { en: 'Same "who never replied?" pattern from 1.5. Two tools, one idea.', mr: '1.5 मधलाच "कोणी उत्तर दिलं नाही?" पॅटर्न. दोन साधनं, एक कल्पना.' },
+        explain: { en: 'Same "who never replied?" pattern from 1.8. Two tools, one idea.', mr: '1.8 मधलाच "कोणी उत्तर दिलं नाही?" पॅटर्न. दोन साधनं, एक कल्पना.' },
       },
     ],
     recap: { line: { en: 'EXCEPT = forgotten items. INTERSECT = in both. UNION = everything.', mr: 'EXCEPT = विसरलेल्या वस्तू. INTERSECT = दोन्हीत. UNION = सगळं.' }, icon: '🧳' },
@@ -813,7 +813,7 @@ export const advancedLessons: Lesson[] = [
           explain: { en: 'Fix the cause at the database level. In Act 2 (API testing) you will test the same rule at the API: the idempotency key.', mr: 'कारण डेटाबेसच्या पातळीवरच दुरुस्त करा. Act 2 (API testing) मध्ये हाच नियम API वर तपासशील: idempotency key.' },
           hints: [
             { en: 'Which option makes the duplicate impossible, forever?', mr: 'कोणता पर्याय डुप्लिकेट कायमचं अशक्य करतो?' },
-            { en: 'Remember constraints from 2.5.', mr: '2.5 मधले constraints आठवा.' },
+            { en: 'Remember constraints from 2.8.', mr: '2.8 मधले constraints आठवा.' },
           ],
           successLine: { en: 'The regulator signs off. Ledgerly keeps its licence.', mr: 'नियामक मंजुरी देतो. Ledgerly चा परवाना कायम.' },
         },

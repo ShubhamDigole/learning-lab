@@ -1,3 +1,4 @@
+import { aggregatesLesson, distinctLesson, havingLesson } from './sql1-more.ts'
 import type { Lesson, SceneItem } from './types.ts'
 
 // {name} inserts the player's name. Marathi keeps SQL words (SELECT, JOIN...) in English, the way testers speak at work.
@@ -401,10 +402,12 @@ export const foundationLessons: Lesson[] = [
     outro: [{ who: 'meera', mood: 'neutral', text: { en: 'Zero stock on a bestseller. Detectives notice odd details, {name}.', mr: 'खूप विकल्या जाणाऱ्या वस्तूचा stock शून्य. गुप्तहेर अशा विचित्र गोष्टी टिपतात, {name}.' } }],
   },
 
-  // ───────────────────────── 1.3 GROUP BY
+  distinctLesson, // 1.3
+
+  // ───────────────────────── 1.4 GROUP BY
   {
     id: 'a1-3',
-    code: '1.3',
+    code: '1.4',
     level: 'basic',
     title: { en: 'Counting the Damage', mr: 'नुकसान मोजणं' },
     skill: 'COUNT & GROUP BY',
@@ -530,10 +533,13 @@ export const foundationLessons: Lesson[] = [
     outro: [{ who: 'gremlin', mood: 'smug', text: { en: '>> double charges are just my opening act. wait till you meet the bank. ⌁', mr: '>> दुहेरी पैसे ही फक्त सुरुवात आहे. बँकेत भेटूच. ⌁' } }],
   },
 
-  // ───────────────────────── 1.4 INNER JOIN
+  aggregatesLesson, // 1.5
+  havingLesson, // 1.6
+
+  // ───────────────────────── 1.7 INNER JOIN
   {
     id: 'a1-4',
-    code: '1.4',
+    code: '1.7',
     level: 'basic',
     title: { en: 'Following the Trail', mr: 'धागा पकडणं' },
     skill: 'INNER JOIN',
@@ -648,10 +654,10 @@ export const foundationLessons: Lesson[] = [
     outro: [{ who: 'meera', mood: 'neutral', text: { en: 'INNER JOIN hides the ones without a partner. Next, we go looking for them.', mr: 'INNER JOIN जोडीदार नसलेल्यांना लपवतो. पुढच्या धड्यात आपण त्यांनाच शोधू.' } }],
   },
 
-  // ───────────────────────── 1.5 LEFT JOIN
+  // ───────────────────────── 1.8 LEFT JOIN
   {
     id: 'a1-5',
-    code: '1.5',
+    code: '1.8',
     level: 'basic',
     title: { en: 'Who Never Replied?', mr: 'कोणी उत्तरच दिलं नाही?' },
     skill: 'LEFT JOIN & IS NULL',
@@ -771,10 +777,10 @@ export const foundationLessons: Lesson[] = [
     outro: [{ who: 'gremlin', mood: 'angry', text: { en: '>> 38. fine. but do you know WHY? ⌁⌁⌁', mr: '>> 38. ठीक. पण का, ते माहितीये? ⌁⌁⌁' } }],
   },
 
-  // ───────────────────────── 1.6 BOSS
+  // ───────────────────────── 1.9 BOSS
   {
     id: 'a1-6',
-    code: '1.6',
+    code: '1.9',
     level: 'basic',
     title: { en: 'Boss: The Warehouse Gap', mr: 'बॉस: वेअरहाऊसमधली फट' },
     skill: 'Root-cause investigation',

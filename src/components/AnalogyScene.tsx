@@ -2,6 +2,8 @@ import { motion, PresenceContext } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import type { Scene, SceneItem } from '../content/types.ts'
 import { Bi, useLang, L } from '../lib/i18n.tsx'
+import { sfx } from '../lib/sound.ts'
+import { SceneGame } from './SceneGame.tsx'
 
 /** Plays a scene in timed phases: 0 = set the stage, 1+ = the action and the result. */
 function usePhases(count: number, gap = 1300, runKey = 0) {
@@ -24,30 +26,86 @@ function Label({ item }: { item: SceneItem }) {
   )
 }
 
+/** Every scene starts as a small game. Winning it, or pressing Watch, plays the animated version. */
 export function AnalogyScene({ scene }: { scene: Scene }) {
   const [run, setRun] = useState(0)
+  const [playing, setPlaying] = useState(true)
+  const [misses, setMisses] = useState<number | null>(null)
+  const watch = () => {
+    setRun((r) => r + 1)
+    setPlaying(false)
+  }
+  const play = () => {
+    setRun((r) => r + 1)
+    setMisses(null)
+    setPlaying(true)
+  }
   return (
     <figure className="scene">
       <div className="scene-stage">
-        {scene.type === 'filter' && <FilterScene scene={scene} run={run} />}
-        {scene.type === 'sort' && <SortScene scene={scene} run={run} />}
-        {/* The moving tokens (layoutId) must not hold up the page change, or the next lesson step stays blank. */}
-        {scene.type === 'group' && (
-          <PresenceContext.Provider value={null}>
-            <GroupScene scene={scene} run={run} />
-          </PresenceContext.Provider>
-        )}
-        {scene.type === 'match' && <MatchScene scene={scene} run={run} />}
-        {scene.type === 'ruler' && <RulerScene scene={scene} run={run} />}
-        {scene.type === 'steps' && <StepsScene scene={scene} run={run} />}
-        {scene.type === 'tally' && <TallyScene scene={scene} run={run} />}
-        {scene.type === 'exchange' && <ExchangeScene scene={scene} run={run} />}
+        {/* The moving pieces must not hold up the page change, or the next lesson step stays blank. */}
+        <PresenceContext.Provider value={null}>
+          {playing ? (
+            <SceneGame
+              key={run}
+              scene={scene}
+              onDone={(m) => {
+                sfx.success()
+                setMisses(m)
+              }}
+            />
+          ) : (
+            <SceneAnimation scene={scene} run={run} />
+          )}
+        </PresenceContext.Provider>
       </div>
-      <button type="button" className="btn quiet small replay" onClick={() => setRun((r) => r + 1)}>
-        <L en="↻ Replay" mr="पुन्हा पाहा" />
-      </button>
+      {playing && misses !== null && (
+        <div className="game-won" role="status">
+          <Bi t={misses === 0 ? { en: '🎉 Perfect, no mistakes!', mr: '🎉 एकदम बरोबर, एकही चूक नाही!' } : { en: '🎉 You did it!', mr: '🎉 जमलं!' }} />
+          <button type="button" className="btn primary small" onClick={watch}>
+            <L en="See it happen ▸" mr="आता पाहा" />
+          </button>
+        </div>
+      )}
+      <div className="scene-tools">
+        {playing ? (
+          <button type="button" className="btn quiet small" onClick={watch}>
+            <L en="👀 Watch instead" mr="फक्त पाहा" />
+          </button>
+        ) : (
+          <>
+            <button type="button" className="btn quiet small" onClick={play}>
+              <L en="🎮 Play it yourself" mr="स्वतः खेळा" />
+            </button>
+            <button type="button" className="btn quiet small" onClick={() => setRun((r) => r + 1)}>
+              <L en="↻ Replay" mr="पुन्हा पाहा" />
+            </button>
+          </>
+        )}
+      </div>
     </figure>
   )
+}
+
+function SceneAnimation({ scene, run }: { scene: Scene; run: number }) {
+  switch (scene.type) {
+    case 'filter':
+      return <FilterScene scene={scene} run={run} />
+    case 'sort':
+      return <SortScene scene={scene} run={run} />
+    case 'group':
+      return <GroupScene scene={scene} run={run} />
+    case 'match':
+      return <MatchScene scene={scene} run={run} />
+    case 'ruler':
+      return <RulerScene scene={scene} run={run} />
+    case 'steps':
+      return <StepsScene scene={scene} run={run} />
+    case 'tally':
+      return <TallyScene scene={scene} run={run} />
+    case 'exchange':
+      return <ExchangeScene scene={scene} run={run} />
+  }
 }
 
 type Of<K extends Scene['type']> = Extract<Scene, { type: K }>

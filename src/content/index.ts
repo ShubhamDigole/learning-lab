@@ -129,7 +129,8 @@ export function incidentUnlocked(i: Incident, completed: Record<string, unknown>
 
 /** Lessons unlock in story order within a track. Each track opens once its world's prologue is done. */
 export function isUnlocked(id: string, completed: Record<string, unknown>): boolean {
-  if (testMode) return true
+  // A finished lesson stays open, even when a new lesson is added before it.
+  if (testMode || completed[id]) return true
   const track = trackOf(id)
   const list = trackLessons(track)
   const idx = list.findIndex((l) => l.id === id)

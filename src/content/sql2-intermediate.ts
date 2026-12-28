@@ -1,3 +1,4 @@
+import { blueprintLesson, datesLesson, moreJoinsLesson, textLesson } from './sql2-more.ts'
 import type { Lesson } from './types.ts'
 
 export const intermediateLessons: Lesson[] = [
@@ -350,10 +351,13 @@ export const intermediateLessons: Lesson[] = [
     recap: { line: { en: 'CASE WHEN applies rules top to bottom; the first true rule wins.', mr: 'CASE WHEN नियम वरून खाली लावतो; पहिला खरा नियम जिंकतो.' }, icon: '🏷️' },
   },
 
-  // ───────────────────────── 2.4 Subqueries & EXISTS
+  textLesson, // 2.4
+  datesLesson, // 2.5
+
+  // ───────────────────────── 2.6 Subqueries & EXISTS
   {
     id: 'b2-4',
-    code: '2.4',
+    code: '2.6',
     level: 'intermediate',
     title: { en: 'A Question Inside a Question', mr: 'प्रश्नाच्या आत प्रश्न' },
     skill: 'Subqueries & EXISTS',
@@ -462,10 +466,12 @@ export const intermediateLessons: Lesson[] = [
     recap: { line: { en: 'Subquery = answer the small question first. EXISTS = "is there at least one?"', mr: 'Subquery = आधी छोटा प्रश्न सोडवा. EXISTS = "किमान एक आहे का?"' }, icon: '🪆' },
   },
 
-  // ───────────────────────── 2.5 Duplicates & data quality
+  moreJoinsLesson, // 2.7
+
+  // ───────────────────────── 2.8 Duplicates & data quality
   {
     id: 'b2-5',
-    code: '2.5',
+    code: '2.8',
     level: 'intermediate',
     title: { en: 'The Twins Who Are Not Twins', mr: 'जुळे नसलेले जुळे' },
     skill: 'Duplicates & constraints',
@@ -574,10 +580,12 @@ export const intermediateLessons: Lesson[] = [
     recap: { line: { en: 'Duplicates: GROUP BY + HAVING. Orphans: LEFT JOIN + IS NULL. Constraints stop both.', mr: 'डुप्लिकेट: GROUP BY + HAVING. Orphans: LEFT JOIN + IS NULL. Constraints दोन्ही थांबवतात.' }, icon: '🪪' },
   },
 
-  // ───────────────────────── 2.6 INSERT / UPDATE / DELETE & transactions
+  blueprintLesson, // 2.9
+
+  // ───────────────────────── 2.10 INSERT / UPDATE / DELETE & transactions
   {
     id: 'b2-6',
-    code: '2.6',
+    code: '2.10',
     level: 'intermediate',
     title: { en: 'Changing the Data Safely', mr: 'डेटा सुरक्षितपणे बदलणं' },
     skill: 'INSERT, UPDATE & transactions',
@@ -702,10 +710,10 @@ export const intermediateLessons: Lesson[] = [
     recap: { line: { en: 'INSERT adds, UPDATE changes, DELETE removes. Always WHERE. Transactions = all or nothing.', mr: 'INSERT जोडतो, UPDATE बदलतो, DELETE काढतो. नेहमी WHERE. Transaction = सगळं किंवा काहीच नाही.' }, icon: '🏦' },
   },
 
-  // ───────────────────────── 2.7 BOSS
+  // ───────────────────────── 2.11 BOSS
   {
     id: 'b2-7',
-    code: '2.7',
+    code: '2.11',
     level: 'intermediate',
     title: { en: 'Boss: The Poisoned Feed', mr: 'बॉस: विषारी फीड' },
     skill: 'Data quality audit',
@@ -795,7 +803,7 @@ export const intermediateLessons: Lesson[] = [
         },
         {
           kind: 'choice',
-          prompt: { en: 'Step 4: The feed has 40 rows. You found 4 bad amounts, 3 duplicates, 3 orphans (from 2.5) and 3 format errors. Your call?', mr: 'स्टेप 4: फीडमध्ये 40 rows आहेत. तुम्हाला 4 चुकीच्या रकमा, 3 डुप्लिकेट, 3 orphans (2.5 मधून) आणि 3 फॉरमॅट चुका सापडल्या. तुमचा निर्णय?' },
+          prompt: { en: 'Step 4: The feed has 40 rows. You found 4 bad amounts, 3 duplicates, 3 orphans (from 2.8) and 3 format errors. Your call?', mr: 'स्टेप 4: फीडमध्ये 40 rows आहेत. तुम्हाला 4 चुकीच्या रकमा, 3 डुप्लिकेट, 3 orphans (2.8 मधून) आणि 3 फॉरमॅट चुका सापडल्या. तुमचा निर्णय?' },
           options: [
             { en: 'Load everything; fix it later', mr: 'सगळं लोड करा; नंतर दुरुस्त करू' },
             { en: 'Load the clean rows, quarantine the 13 bad ones, send the partner a defect report with the queries', mr: 'स्वच्छ rows लोड करा, 13 वाईट rows वेगळ्या ठेवा, पार्टनरला क्वेरीजसह दोष-रिपोर्ट पाठवा' },

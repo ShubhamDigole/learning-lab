@@ -28,7 +28,7 @@ If `npm run dev` says the port is busy, it picks the next free one (for example 
 
 ## Every lesson, seven steps
 
-1. **Real life**: an everyday example with an animated scene, no code
+1. **Real life**: an everyday example you play yourself (drag, sort, order or guess) or watch as an animation, no code
 2. **How it solves the problem**: the client's problem, and how this SQL tool fixes it
 3. **Lesson**: the idea in plain words
 4. **Syntax**: template, what each part means, annotated example, common mistake
@@ -36,14 +36,14 @@ If `npm run dev` says the port is busy, it picks the next free one (for example 
 6. **Exam**: 4 graded questions, 3 to pass, shuffled on retake
 7. **Recap**: saved to the Case Journal and reused in Daily Standups
 
-## The SQL track (23 lessons)
+## The SQL track (30 lessons)
 
 | Level | Client | Topics |
 | --- | --- | --- |
 | Prologue | Kestrel HQ | Boundary values |
 | Start here | ShopSprout | What is a database? What is SQL, and why do testers use it? (no prior knowledge) |
-| SQL 1 Foundations | ShopSprout | SELECT/WHERE, ORDER BY/LIMIT, GROUP BY/HAVING, INNER JOIN, LEFT JOIN + IS NULL, boss |
-| SQL 2 Intermediate | BazaarHub feed | NULL/COALESCE, IN/BETWEEN/LIKE, CASE, subqueries/EXISTS, duplicates & constraints, INSERT/UPDATE & transactions, boss |
+| SQL 1 Foundations | ShopSprout | SELECT/WHERE, ORDER BY/LIMIT, DISTINCT/AS, COUNT/GROUP BY/HAVING, SUM/AVG/MIN/MAX, HAVING in depth, INNER JOIN, LEFT JOIN + IS NULL, boss |
+| SQL 2 Intermediate | BazaarHub feed | NULL/COALESCE, IN/BETWEEN/LIKE, CASE, text functions, dates & intervals, subqueries/EXISTS, multi-table/FULL/self joins, duplicates & constraints, CREATE TABLE/ALTER/views, INSERT/UPDATE & transactions, boss |
 | SQL 3 Advanced | Ledgerly Bank | CTEs, ROW_NUMBER/RANK, LAG/LEAD, running totals, UNION/INTERSECT/EXCEPT, EXPLAIN & indexes, boss |
 
 ## The API track (17 lessons)

@@ -81,6 +81,9 @@ function friendlyError(msg: string): { en: string; mr: string } {
   if (/must appear in the GROUP BY clause/.test(msg)) {
     return { en: 'Every column you SELECT must be in GROUP BY or inside a function like COUNT() or SUM().', mr: 'SELECT मधला प्रत्येक column GROUP BY मध्ये किंवा COUNT(), SUM() सारख्या फंक्शनमध्ये हवा.' }
   }
+  if (/aggregate functions are not allowed in WHERE/.test(msg)) {
+    return { en: 'COUNT(), SUM() and other aggregates cannot be used in WHERE, because WHERE runs before the rows are grouped. Put this rule in HAVING, after GROUP BY.', mr: 'COUNT(), SUM() सारखी फंक्शन्स WHERE मध्ये वापरता येत नाहीत, कारण rows चे ढीग होण्याआधीच WHERE चालतो. हा नियम GROUP BY नंतर HAVING मध्ये लिहा.' }
+  }
   if (/window functions are not allowed in WHERE/.test(msg)) {
     return { en: 'Window functions cannot be used in WHERE. Compute them in a CTE first, then filter outside.', mr: 'Window functions WHERE मध्ये वापरता येत नाहीत. आधी CTE मध्ये काढा, मग बाहेर फिल्टर करा.' }
   }
