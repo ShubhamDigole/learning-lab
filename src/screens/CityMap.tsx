@@ -35,17 +35,13 @@ export const PLOTS: Record<Act['building'], { icon: string }> = {
 
 const LEVEL = { basic: { en: 'Foundations', mr: 'पाया' }, intermediate: { en: 'Intermediate', mr: 'मध्यम' }, advanced: { en: 'Advanced', mr: 'प्रगत' } } as const
 
-// The open trail survives a trip into a lesson, so finishing a level brings you back to the same trail.
-let rememberedAct: string | null = null
-
-export function CityMap({ api, onOpenLesson, onOpenIncident }: { api: ProgressApi; onOpenLesson: (id: string) => void; onOpenIncident: (id: string) => void }) {
+export function CityMap({ api, openAct: actInUrl, onOpenAct, onOpenLesson, onOpenIncident }: { api: ProgressApi; openAct: string | null; onOpenAct: (id: string | null) => void; onOpenLesson: (id: string) => void; onOpenIncident: (id: string) => void }) {
   const { progress } = api
   const actWorld = (id: string | null) => (id ? tracks.find((t) => t.acts.includes(id))?.world : undefined)
-  const [openAct, setOpenActState] = useState<string | null>(actWorld(rememberedAct) === (progress.world ?? 'qa') ? rememberedAct : null)
+  const openAct = actWorld(actInUrl) === (progress.world ?? 'qa') ? actInUrl : null
   const [archive, setArchive] = useState(false)
   const setOpenAct = (id: string | null) => {
-    rememberedAct = id
-    setOpenActState(id)
+    onOpenAct(id)
     window.scrollTo({ top: 0 })
   }
   const act = acts.find((a) => a.id === openAct)

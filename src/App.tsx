@@ -1,8 +1,9 @@
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
-import { useEffect, useState } from 'react'
-import { acts, incidents, lessonById, tracks, worlds } from './content/index.ts'
+import { useEffect, useMemo, useRef } from 'react'
+import { acts, actUnlocked, incidents, isUnlocked, lessonById, trackOf, tracks, worldOf, worlds, type WorldId } from './content/index.ts'
 import { getDb } from './db/engine.ts'
 import { LangContext } from './lib/i18n.tsx'
+import { goTo, parseRoute, useHash, type Route } from './lib/route.ts'
 import { setMusic, setMuted, sfx } from './lib/sound.ts'
 import { useProgress } from './state/progress.ts'
 import { CityMap } from './screens/CityMap.tsx'
@@ -12,12 +13,37 @@ import { Journal } from './screens/Journal.tsx'
 import { LessonPlayer } from './screens/LessonPlayer.tsx'
 import { dueSkills, Standup } from './screens/Standup.tsx'
 
-type Screen = { name: 'intro' } | { name: 'map' } | { name: 'lesson'; id: string } | { name: 'journal' } | { name: 'standup' } | { name: 'incident'; id: string }
+type Screen = { name: 'intro' } | Route
+
+const worldOfAct = (id: string) => tracks.find((t) => t.acts.includes(id))?.world
+
+/** A link to something unknown or still locked opens the map instead. */
+function allowed(r: Route, completed: Record<string, unknown>): Route {
+  const map: Route = { name: 'map', act: null }
+  if (r.name === 'lesson') return lessonById(r.id) && isUnlocked(r.id, completed) ? r : map
+  if (r.name === 'incident') return incidents.some((i) => i.id === r.id && completed[i.unlockAfter]) ? r : map
+  if (r.name === 'map' && r.act) return acts.some((a) => a.id === r.act && actUnlocked(a, completed)) ? r : map
+  return r
+}
 
 export default function App() {
   const api = useProgress()
   const { progress } = api
-  const [screen, setScreen] = useState<Screen>(progress.seenIntro ? { name: 'map' } : { name: 'intro' })
+  const hash = useHash()
+  const route = useMemo(() => allowed(parseRoute(hash), progress.completed), [hash, progress.completed])
+  const screen: Screen = progress.seenIntro ? route : { name: 'intro' }
+  // The open trail survives a trip into another screen, so leaving it brings you back to the same trail.
+  const lastAct = useRef<string | null>(null)
+  if (route.name === 'map') lastAct.current = route.act
+  else if (route.name === 'lesson') lastAct.current = acts.find((a) => a.lessons.some((l) => l.id === route.id))?.id ?? null
+
+  // A link may point into the other world: open that world's map too.
+  useEffect(() => {
+    const r = parseRoute(window.location.hash)
+    const world = r.name === 'lesson' && lessonById(r.id) ? worldOf(trackOf(r.id)) : r.name === 'map' && r.act ? worldOfAct(r.act) : undefined
+    if (world) api.setWorld(world)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hash])
 
   useEffect(() => {
     getDb() // warm up the in-browser Postgres while the story plays
@@ -28,7 +54,10 @@ export default function App() {
     document.documentElement.lang = 'en'
   }, [])
 
-  const toMap = () => setScreen({ name: 'map' })
+  const toMap = (world: WorldId = progress.world ?? 'qa') => {
+    const act = lastAct.current
+    goTo({ name: 'map', act: act && worldOfAct(act) === world ? act : null })
+  }
   const stars = Object.values(progress.completed).reduce((s, c) => s + c.stars, 0)
   // the rank shown is the one earned in the world that is open
   const worldActs = acts.filter((a) => tracks.some((t) => t.world === (progress.world ?? 'qa') && t.acts.includes(a.id)))
@@ -41,7 +70,7 @@ export default function App() {
         <div className="app">
           {screen.name !== 'intro' && (
             <header className="topbar">
-              <button type="button" className="brand" onClick={toMap}>
+              <button type="button" className="brand" onClick={() => toMap()}>
                 QA <mark>Quest</mark>
               </button>
               <nav className="world-switch" aria-label="Choose a world">
@@ -56,7 +85,7 @@ export default function App() {
                     onClick={() => {
                       sfx.click()
                       api.setWorld(w.id)
-                      toMap()
+                      toMap(w.id)
                     }}
                   >
                     <span aria-hidden>{w.icon}</span> {w.title.en}
@@ -70,10 +99,10 @@ export default function App() {
               </div>
               <div className="top-actions">
                 <span className="star-count tabular" aria-label={`${stars} stars`}>★ {stars}</span>
-                <button type="button" className={`btn small ${due ? 'due' : 'quiet'}`} onClick={() => setScreen({ name: 'standup' })}>
+                <button type="button" className={`btn small ${due ? 'due' : 'quiet'}`} onClick={() => goTo({ name: 'standup' })}>
                   Standup{due ? ` (${due} due)` : ''}
                 </button>
-                <button type="button" className="btn small quiet" onClick={() => setScreen({ name: 'journal' })}>
+                <button type="button" className="btn small quiet" onClick={() => goTo({ name: 'journal' })}>
                   Journal
                 </button>
                 <button type="button" className={`btn small ${progress.marathi ? 'toggle-on' : 'quiet'}`} onClick={api.toggleMarathi} aria-pressed={progress.marathi} title="Show Marathi under English">
@@ -103,11 +132,11 @@ export default function App() {
                   }}
                 />
               )}
-              {screen.name === 'map' && <CityMap api={api} onOpenLesson={(id) => setScreen({ name: 'lesson', id })} onOpenIncident={(id) => setScreen({ name: 'incident', id })} />}
-              {screen.name === 'lesson' && <LessonPlayer key={screen.id} lesson={lessonById(screen.id)!} api={api} onExit={toMap} />}
-              {screen.name === 'journal' && <Journal api={api} onExit={toMap} />}
-              {screen.name === 'standup' && <Standup api={api} onExit={toMap} />}
-              {screen.name === 'incident' && <IncidentReplay incident={incidents.find((i) => i.id === screen.id)!} onCaught={() => api.catchIncident(screen.id)} onExit={toMap} />}
+              {screen.name === 'map' && <CityMap api={api} openAct={screen.act} onOpenAct={(act) => goTo({ name: 'map', act })} onOpenLesson={(id) => goTo({ name: 'lesson', id })} onOpenIncident={(id) => goTo({ name: 'incident', id })} />}
+              {screen.name === 'lesson' && <LessonPlayer key={screen.id} lesson={lessonById(screen.id)!} api={api} onExit={() => toMap()} />}
+              {screen.name === 'journal' && <Journal api={api} onExit={() => toMap()} />}
+              {screen.name === 'standup' && <Standup api={api} onExit={() => toMap()} />}
+              {screen.name === 'incident' && <IncidentReplay incident={incidents.find((i) => i.id === screen.id)!} onCaught={() => api.catchIncident(screen.id)} onExit={() => toMap()} />}
             </motion.main>
           </AnimatePresence>
         </div>

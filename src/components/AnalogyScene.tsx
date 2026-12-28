@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { motion, PresenceContext } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import type { Scene, SceneItem } from '../content/types.ts'
 import { Bi, useLang, L } from '../lib/i18n.tsx'
@@ -31,7 +31,12 @@ export function AnalogyScene({ scene }: { scene: Scene }) {
       <div className="scene-stage">
         {scene.type === 'filter' && <FilterScene scene={scene} run={run} />}
         {scene.type === 'sort' && <SortScene scene={scene} run={run} />}
-        {scene.type === 'group' && <GroupScene scene={scene} run={run} />}
+        {/* The moving tokens (layoutId) must not hold up the page change, or the next lesson step stays blank. */}
+        {scene.type === 'group' && (
+          <PresenceContext.Provider value={null}>
+            <GroupScene scene={scene} run={run} />
+          </PresenceContext.Provider>
+        )}
         {scene.type === 'match' && <MatchScene scene={scene} run={run} />}
         {scene.type === 'ruler' && <RulerScene scene={scene} run={run} />}
         {scene.type === 'steps' && <StepsScene scene={scene} run={run} />}
