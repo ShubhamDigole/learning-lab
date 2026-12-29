@@ -36,6 +36,14 @@ If `npm run dev` says the port is busy, it picks the next free one (for example 
 6. **Exam**: 4 graded questions, 3 to pass, shuffled on retake
 7. **Recap**: saved to the Case Journal and reused in Daily Standups
 
+## The testing basics track (7 lessons, no code)
+
+| Level | Client | Topics |
+| --- | --- | --- |
+| Testing basics | FunFrontier | Test cases, equivalence classes, decision tables, smoke/retest/regression, bug reports, severity and priority, boss "The Grand Opening" |
+
+Practice uses two extra task types: **bug hunt** (tap everything on a pretend page that breaks the spec) and **card sorting** (drag, or tap a card and then a box).
+
 ## The SQL track (30 lessons)
 
 | Level | Client | Topics |
@@ -101,13 +109,19 @@ Switch worlds with the tabs in the top bar; each world has its own map, prologue
 | Python 2 Real Data | KisanMandi | Files and CSV, JSON, errors and quarantined rows, cleaning, grouping and summarising, boss "The Mandi Files" (a mini ETL) |
 | S3 Data Lake | ChaiCart Cloud | Cloud storage and first bucket, keys/prefixes/pagination, data lake design (zones, Hive partitions, Parquet), security (IAM, bucket policies, Block Public Access, encryption, presigned URLs), versioning/storage classes/lifecycle, boss "The Lake of Receipts" |
 | Serverless with Lambda | ChaiCart Cloud | First Lambda (handler, event, context, logs, limits), S3 events trigger Lambda, errors/retries/idempotency, configuration and performance (env vars, memory, cold starts, concurrency, IAM role), boss "The 2 a.m. File" |
-| Coming next | ChaiCart Analytics, KisanMandi | PySpark DataFrames, Glue ETL jobs, data warehouse modelling |
+| PySpark | ChaiCart Analytics | Driver, executors and partitions, select/filter/withColumn, reading files and schemas, groupBy, joins and broadcast, shuffles and windows, boss |
+| Glue ETL | KisanMandi Cloud | Crawlers and the Data Catalog, first Glue job, DynamicFrames, bookmarks, triggers and failures, boss |
+| Data warehouse | KisanMandi HQ | OLTP vs OLAP, facts/dimensions/grain, star queries, slowly changing dimensions, staging, upserts and reconciliation, boss |
 
 The Python lab runs real Python 3.14 in the browser (Pyodide, served from this app so it works offline) inside a background worker, so an endless loop is stopped after 10 seconds instead of freezing the page. Data files appear above the editor. Submit checks the printed output and hidden checks on her variables, then re-runs the same code on hidden data sets (an empty row, a new market, a duplicate) so only general, robust code passes.
 
 For the AWS chapters the lab also simulates an AWS account (`src/python/aws.ts`): real `boto3` code runs against an in-memory S3 (buckets, keys, listing and paginators, versioning and delete markers, lifecycle, bucket policies, Block Public Access, encryption, presigned URLs, event notifications) with AWS's real error codes, and a Lambda runtime that invokes her `lambda_handler(event, context)` with real-shaped S3 events and writes CloudWatch-style logs (cold and warm starts, billed duration, timeouts, async retries, on-failure destinations, recursive loop detection). An AWS console panel under the output shows the buckets as a folder tree, the Lambda logs and every API call.
 
-**Interview corner:** every S3 and Lambda level ends with 7 or 8 interview questions and model answers (bilingual, AWS facts checked against AWS documentation as of November 2026). The Journal's **Interview prep** tab collects every answer from finished levels, with search, for revision before an interview.
+The PySpark and Glue labs run real PySpark and `awsglue` style code against a look-alike written for this lab (`src/python/spark.ts`), following Spark 4.1 with ANSI mode on. It is a simulation: everything runs in one process, "Parquet" files are readable text, `explain()` plans and file sizes are simplified, and the date is fixed at 2026-11-24. Most Spark answers were compared with real PySpark; file writes and all of Glue follow the documentation only. Anything unsupported (most of the RDD API, pandas, pivot, streaming, Delta/Iceberg, Glue workflows, Data Quality, JDBC) stops with a "not in this lab" error instead of guessing.
+
+The warehouse lessons are SQL on a small star schema in the in-browser Postgres (`src/db/dwh-seed.ts`).
+
+**Interview corner:** every lesson ends with interview questions and model answers (bilingual). The Journal's **Interview prep** tab collects the answers from finished levels, with search. The S3 and Lambda answers were checked against AWS documentation as of November 2026; questions for the other older tracks are in `src/content/interviews-qa.ts` and `interviews-data.ts`.
 
 Incident files: TSB 2018 (SQL), Optus 2022 (API), HealthCare.gov 2013 (Selenium), Citibank 2020 (Playwright), Ticketmaster 2022 (performance) and Capital One 2019 (S3 and IAM), each with an animated replay, then "rewind and catch it".
 

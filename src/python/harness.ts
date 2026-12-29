@@ -3,6 +3,7 @@
 // (Python expressions) evaluated afterwards in the same namespace.
 // Shared by the browser worker and the Node content checker.
 import { AWS_SHIM } from './aws.ts'
+import { SPARK_SHIM } from './spark.ts'
 
 export interface PyError {
   type: string
@@ -45,6 +46,10 @@ def _qq_run(code, files_json, checks_json, aws_json="null"):
     aws = json.loads(aws_json)
     _qq_aws.STATE.reset(aws or {})
     _qq_aws.STATE.dlq = []
+    _sp = sys.modules.get("_qq_spark")
+    if _sp:
+        _sp.ST.reset()
+        _sp.glue_reset((aws or {}).get("glue"))
     home = "/home/pyodide/work"
     os.chdir("/home/pyodide")
     if os.path.isdir(home):
@@ -63,11 +68,20 @@ def _qq_run(code, files_json, checks_json, aws_json="null"):
     sys.stdout = sys.stderr = out
     builtins.input = _qq_no_input
     err = None
-    _qq_aws.STATE.ns = ns
     try:
-        exec(compile(code, "main.py", "exec"), ns)
-    except SystemExit:
-        pass
+        # A Glue lesson can run the same script several times (new files arrive between the runs).
+        for i in range(_sp.run_total() if _sp else 1):
+            ns = {"__name__": "__main__", "__builtins__": builtins}
+            _qq_aws.STATE.ns = ns
+            if _sp:
+                _sp.start_run(i)
+            try:
+                exec(compile(code, "main.py", "exec"), ns)
+            except SystemExit:
+                pass
+            except Exception as e:
+                if not (_sp and _sp.run_failed(e)):
+                    raise
     except BaseException as e:
         frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == "main.py"]
         line = frames[-1].lineno if frames else 0
@@ -91,6 +105,8 @@ def _qq_run(code, files_json, checks_json, aws_json="null"):
         cns = dict(ns)
         st = _qq_aws.STATE
         cns.update({"s3_keys": _qq_aws.s3_keys, "s3_text": _qq_aws.s3_text, "s3_exists": _qq_aws.s3_exists, "s3_versions": _qq_aws.s3_versions, "s3_bucket": _qq_aws.s3_bucket, "storage_class_after": _qq_aws.storage_class_after, "lambda_invocations": st.invocations, "api_calls": st.calls, "dlq_events": st.dlq, "s3_event": _qq_aws.s3_event})
+        if _sp:
+            cns.update(_sp.helpers())
         for c in checks:
             try:
                 results.append({"ok": bool(eval(c, cns))})
@@ -111,9 +127,18 @@ export interface AwsConfig {
   bucketConfig?: Record<string, { versioning?: 'Enabled' | 'Suspended'; notifyPrefix?: string; notifySuffix?: string }>
   deny?: string[]
   lambda?: { name?: string; handler?: string; timeoutSec?: number; memoryMb?: number; env?: Record<string, string>; events?: unknown[]; retries?: number; onFailure?: string }
+  /** Glue lessons (see spark.ts): job arguments, ready-made catalog tables, scripted job runs, and extra runs of the same script. */
+  glue?: {
+    args?: Record<string, string>
+    mayFail?: boolean
+    databases?: Record<string, Record<string, { location: string; format?: 'csv' | 'json' | 'parquet'; columns: [string, string][]; partitionKeys?: [string, string][]; header?: boolean; sep?: string }>>
+    jobs?: Record<string, { outcomes?: string[]; error?: string; seconds?: number; workerType?: string; workers?: number }>
+    runs?: { label?: string; arrivals?: Record<string, Record<string, string>>; args?: Record<string, string>; mayFail?: boolean }[]
+  }
 }
 
 let installed = new WeakSet<object>()
+let sparkInstalled = new WeakSet<object>()
 /** Run one program. `files` become ./data/... style paths relative to the working folder. */
 export function execPython(py: Pyodide, code: string, files: Record<string, string> = {}, checks: string[] = [], aws: AwsConfig | null = null): PyRun {
   if (!installed.has(py)) {
@@ -122,10 +147,17 @@ export function execPython(py: Pyodide, code: string, files: Record<string, stri
     py.runPython(HARNESS)
     installed.add(py)
   }
+  // The Spark and Glue look-alike is big, so it loads only when a program needs it.
+  if (!sparkInstalled.has(py) && (aws?.glue || /\b(pyspark|awsglue|glue)\b/.test(code))) {
+    py.globals.set('_qq_spark_src', SPARK_SHIM)
+    py.runPython("import types, sys\n_m = types.ModuleType('_qq_spark')\nsys.modules['_qq_spark'] = _m\nexec(compile(_qq_spark_src, '_qq_spark', 'exec'), _m.__dict__)\n_m.install()")
+    sparkInstalled.add(py)
+  }
   const run = py.globals.get('_qq_run')
   const json = run(code, JSON.stringify(files), JSON.stringify(checks), JSON.stringify(aws)) as string
   return JSON.parse(json) as PyRun
 }
 export function resetHarnessCache() {
   installed = new WeakSet<object>()
+  sparkInstalled = new WeakSet<object>()
 }
